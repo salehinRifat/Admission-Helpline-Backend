@@ -1,0 +1,55 @@
+{
+  "categories": ["Planning", "Scholarships", "Exams", "Careers", "Applications"],
+  "articles": [
+    {
+      "id": 1,
+      "title": "Choosing a Major",
+      "type": "Choosing a Major",
+      "category": "Planning",
+      "tags": ["major", "planning", "career"],
+      "body": "Consider your interests, strengths, and long-term job prospects when choosing a major. Talk to advisors and review course requirements.",
+      "resources": [
+        { "label": "Major planning worksheet (PDF)", "url": "#" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Scholarship Tips",
+      "type": "Scholarships",
+      "category": "Scholarships",
+      "tags": ["scholarship", "finance", "applications"],
+      "body": "Apply early, tailor your essays, and collect strong recommendation letters. Keep track of deadlines in a calendar.",
+      "resources": [
+        { "label": "Scholarship tracker (CSV)", "url": "#" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Preparing for Unit Exams",
+      "type": "Unit Exams",
+      "category": "Exams",
+      "tags": ["exam", "study", "deadline"],
+      "body": "Create a study schedule, focus on past papers, and join study groups. Mock tests can improve timing and confidence.",
+      "resources": [
+        { "label": "Past papers (link)", "url": "#" },
+        { "label": "Study plan template", "url": "#" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Career Paths after Graduation",
+      "type": "Career Paths",
+      "category": "Careers",
+      "tags": ["jobs", "career-path"],
+      "body": "Explore industry options, internships and further study. Networking and internships help you evaluate real-world fit.",
+      "resources": [
+        { "label": "Internship guide", "url": "#" }
+      ]
+    }
+  ],
+  "resources": [
+    { "id": 1, "title": "Admission Checklist", "url": "#" },
+    { "id": 2, "title": "Scholarship Application Guide", "url": "#" }
+  ]
+}
+

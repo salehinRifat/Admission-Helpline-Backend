@@ -1,0 +1,8 @@
+{
+  "mocktests": [
+    { "id": 1, "title": "A Unit 2024-25",  "unit": "A", "year": 2025, "duration_mins": 60, "total_questions": 80 },
+    { "id": 2, "title": "A Unit 2023-24",  "unit": "A", "year": 2024, "duration_mins": 60, "total_questions": 80 },
+    { "id": 3, "title": "D Unit 2024-25",  "unit": "D", "year": 2025, "duration_mins": 60, "total_questions": 80 },
+    { "id": 4, "title": "D Unit 2023-24",  "unit": "D", "year": 2024, "duration_mins": 60, "total_questions": 80 }
+  ]
+}

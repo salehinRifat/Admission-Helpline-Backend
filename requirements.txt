@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+SQLAlchemy
+pymysql
+python-dotenv
+passlib[bcrypt]
+python-jose[cryptography]
+pydantic[email]
+requests
+pymupdf
+sentence-transformers
+faiss-cpu
+numpy
