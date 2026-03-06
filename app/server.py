@@ -787,3 +787,196 @@ def get_attempt_results(attempt_id: int, db: Session = Depends(get_db),
 @app.get('/api/admin/users', response_model=list[schemas.UserOut])
 def list_users(db: Session = Depends(get_db), _: User = Depends(_require_admin)):
     return db.query(User).order_by(User.id).all()
+
+
+# ── Admin: Mock-test CRUD ──────────────────────────────────────────────────────
+
+def _sync_mocktests_json(db: Session):
+    """Keep mocktests.json in sync with the database so GET /api/mocktests stays accurate."""
+    tests = db.query(MockTest).order_by(MockTest.id).all()
+    data = []
+    for t in tests:
+        q_count = db.query(Question).filter(Question.test_id == t.id).count()
+        data.append({
+            'id': t.id,
+            'title': t.title,
+            'unit': t.unit,
+            'year': t.year,
+            'duration_mins': t.duration_mins,
+            'total_marks': t.total_marks,
+            'total_questions': q_count,
+        })
+    path = DATA_DIR / 'mocktests.json'
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump({'mocktests': data}, f, ensure_ascii=False, indent=2)
+
+
+@app.post('/api/admin/mocktests', status_code=201)
+def create_mocktest(body: schemas.MockTestCreate, db: Session = Depends(get_db),
+                    _: User = Depends(_require_admin)):
+    test = MockTest(
+        title=body.title,
+        unit=body.unit,
+        year=body.year,
+        duration_mins=body.duration_mins,
+        total_marks=body.total_marks,
+    )
+    db.add(test)
+    db.commit()
+    db.refresh(test)
+    _sync_mocktests_json(db)
+    return {'id': test.id, 'title': test.title, 'unit': test.unit,
+            'year': test.year, 'duration_mins': test.duration_mins,
+            'total_marks': test.total_marks, 'question_count': 0}
+
+
+@app.delete('/api/admin/mocktests/{test_id}')
+def delete_mocktest(test_id: int, db: Session = Depends(get_db),
+                    _: User = Depends(_require_admin)):
+    test = db.query(MockTest).filter(MockTest.id == test_id).first()
+    if not test:
+        raise HTTPException(status_code=404, detail='Test not found')
+    db.delete(test)
+    db.commit()
+    _sync_mocktests_json(db)
+    return {'status': 'deleted', 'id': test_id}
+
+
+@app.get('/api/admin/mocktests/{test_id}/questions', response_model=list[schemas.QuestionAdminOut])
+def admin_list_questions(test_id: int, db: Session = Depends(get_db),
+                         _: User = Depends(_require_admin)):
+    test = db.query(MockTest).filter(MockTest.id == test_id).first()
+    if not test:
+        raise HTTPException(status_code=404, detail='Test not found')
+    return db.query(Question).filter(Question.test_id == test_id).order_by(Question.id).all()
+
+
+@app.post('/api/admin/mocktests/{test_id}/questions', status_code=201)
+def add_question_to_test(test_id: int, body: schemas.QuestionCreate,
+                         db: Session = Depends(get_db),
+                         _: User = Depends(_require_admin)):
+    test = db.query(MockTest).filter(MockTest.id == test_id).first()
+    if not test:
+        raise HTTPException(status_code=404, detail='Test not found')
+    q = Question(
+        test_id=test_id,
+        question=body.question,
+        option_a=body.option_a,
+        option_b=body.option_b,
+        option_c=body.option_c,
+        option_d=body.option_d,
+        correct=body.correct,
+        marks=body.marks,
+        neg_marks=body.neg_marks,
+    )
+    db.add(q)
+    db.commit()
+    db.refresh(q)
+    _sync_mocktests_json(db)
+    return {'id': q.id, 'status': 'added'}
+
+
+@app.delete('/api/admin/questions/{question_id}')
+def delete_question(question_id: int, db: Session = Depends(get_db),
+                    _: User = Depends(_require_admin)):
+    q = db.query(Question).filter(Question.id == question_id).first()
+    if not q:
+        raise HTTPException(status_code=404, detail='Question not found')
+    test_id = q.test_id
+    db.delete(q)
+    db.commit()
+    _sync_mocktests_json(db)
+    return {'status': 'deleted', 'id': question_id, 'test_id': test_id}
+
+
+@app.put('/api/admin/mocktests/{test_id}')
+def update_mocktest(test_id: int, body: schemas.MockTestUpdate,
+                    db: Session = Depends(get_db),
+                    _: User = Depends(_require_admin)):
+    test = db.query(MockTest).filter(MockTest.id == test_id).first()
+    if not test:
+        raise HTTPException(status_code=404, detail='Test not found')
+    if body.title       is not None: test.title        = body.title
+    if body.unit        is not None: test.unit         = body.unit
+    if body.year        is not None: test.year         = body.year
+    if body.duration_mins is not None: test.duration_mins = body.duration_mins
+    if body.total_marks is not None: test.total_marks  = body.total_marks
+    db.commit()
+    db.refresh(test)
+    _sync_mocktests_json(db)
+    q_count = db.query(Question).filter(Question.test_id == test_id).count()
+    return {'id': test.id, 'title': test.title, 'unit': test.unit,
+            'year': test.year, 'duration_mins': test.duration_mins,
+            'total_marks': test.total_marks, 'total_questions': q_count}
+
+
+@app.get('/api/admin/all-attempts')
+def admin_all_attempts(db: Session = Depends(get_db),
+                       _: User = Depends(_require_admin)):
+    attempts = db.query(TestAttempt).order_by(TestAttempt.started_at.desc()).all()
+    result = []
+    for a in attempts:
+        user = db.query(User).filter(User.id == a.user_id).first()
+        test = db.query(MockTest).filter(MockTest.id == a.test_id).first()
+        result.append({
+            'id':           a.id,
+            'user_id':      a.user_id,
+            'user_name':    user.name  if user else 'Unknown',
+            'user_email':   user.email if user else '—',
+            'test_id':      a.test_id,
+            'test_title':   test.title if test else f'Test #{a.test_id}',
+            'test_unit':    test.unit  if test else '?',
+            'status':       a.status,
+            'score':        float(a.score) if a.score is not None else None,
+            'started_at':   a.started_at,
+            'submitted_at': a.submitted_at,
+        })
+    return result
+
+
+@app.get('/api/admin/attempts/{attempt_id}/results')
+def admin_attempt_results(attempt_id: int, db: Session = Depends(get_db),
+                          _: User = Depends(_require_admin)):
+    attempt = db.query(TestAttempt).filter(TestAttempt.id == attempt_id).first()
+    if not attempt:
+        raise HTTPException(status_code=404, detail='Attempt not found')
+    if attempt.status != 'submitted':
+        raise HTTPException(status_code=400, detail='Test not yet submitted')
+    user      = db.query(User).filter(User.id == attempt.user_id).first()
+    test      = db.query(MockTest).filter(MockTest.id == attempt.test_id).first()
+    questions = db.query(Question).filter(Question.test_id == attempt.test_id)\
+                  .order_by(Question.id).all()
+    answers   = db.query(AttemptAnswer).filter(AttemptAnswer.attempt_id == attempt_id).all()
+    return {
+        'id':           attempt.id,
+        'user_name':    user.name  if user else 'Unknown',
+        'user_email':   user.email if user else '—',
+        'test_title':   test.title if test else f'Test #{attempt.test_id}',
+        'test_unit':    test.unit  if test else '?',
+        'status':       attempt.status,
+        'score':        float(attempt.score) if attempt.score is not None else 0.0,
+        'started_at':   attempt.started_at,
+        'submitted_at': attempt.submitted_at,
+        'questions':    [{
+            'id': q.id, 'question': q.question,
+            'option_a': q.option_a, 'option_b': q.option_b,
+            'option_c': q.option_c, 'option_d': q.option_d,
+            'correct': q.correct, 'marks': q.marks, 'neg_marks': float(q.neg_marks)
+        } for q in questions],
+        'answers': [{
+            'question_id': a.question_id,
+            'chosen': a.chosen,
+            'is_correct': a.is_correct
+        } for a in answers],
+    }
+
+
+@app.delete('/api/admin/attempts/{attempt_id}')
+def admin_delete_attempt(attempt_id: int, db: Session = Depends(get_db),
+                          _: User = Depends(_require_admin)):
+    attempt = db.query(TestAttempt).filter(TestAttempt.id == attempt_id).first()
+    if not attempt:
+        raise HTTPException(status_code=404, detail='Attempt not found')
+    db.delete(attempt)
+    db.commit()
+    return {'status': 'deleted', 'id': attempt_id}

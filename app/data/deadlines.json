@@ -1,84 +1,60 @@
 {
   "deadlines": [
     {
-      "id": 1,
-      "university": "DU",
-      "unit_code": "A",
-      "unit": "DU Unit A - Arts & Social Sciences",
-      "due": "2026-07-15",
-      "link": "https://www.du.ac.bd/"
-    },
-    {
-      "id": 2,
-      "university": "DU",
-      "unit_code": "B",
-      "unit": "DU Unit B - Science",
-      "due": "2026-07-16",
-      "link": "https://www.du.ac.bd/"
-    },
-    {
-      "id": 3,
-      "university": "DU",
-      "unit_code": "C",
-      "unit": "DU Unit C - Engineering/Technology",
-      "due": "2026-07-17",
-      "link": "https://www.du.ac.bd/"
-    },
-    {
-      "id": 4,
-      "university": "BUET",
-      "unit_code": "A",
-      "unit": "BUET Unit A - Engineering",
-      "due": "2026-08-01",
-      "link": "https://www.buet.ac.bd/"
-    },
-    {
       "id": 5,
       "university": "JU",
       "unit_code": "A",
-      "unit": "Jahangirnagar Unit A - General",
-      "due": "2026-07-20",
+      "unit": "JU Unit A \u2014 Mathematical & Physical Sciences / IIT",
+      "due": "2026-12-05",
       "link": "https://www.juniv.edu/"
     },
     {
-      "id": 6,
-      "university": "RU",
-      "unit_code": "A",
-      "unit": "Rajshahi Unit A - General",
-      "due": "2026-07-18",
-      "link": "https://www.ru.ac.bd/"
+      "id": 11,
+      "university": "JU",
+      "unit_code": "B",
+      "unit": "JU Unit B \u2014 Social Sciences",
+      "due": "2026-12-08",
+      "link": "https://www.juniv.edu/"
     },
     {
-      "id": 7,
-      "university": "KU",
-      "unit_code": "A",
-      "unit": "Khulna Unit A - General",
-      "due": "2026-07-22",
-      "link": "https://www.ku.ac.bd/"
+      "id": 12,
+      "university": "JU",
+      "unit_code": "C",
+      "unit": "JU Unit C \u2014 Arts & Humanities / Law",
+      "due": "2026-12-11",
+      "link": "https://www.juniv.edu/"
     },
     {
-      "id": 8,
-      "university": "CU",
-      "unit_code": "A",
-      "unit": "Chittagong Unit A - General",
-      "due": "2026-07-25",
-      "link": "https://www.cu.ac.bd/"
+      "id": 13,
+      "university": "JU",
+      "unit_code": "C1",
+      "unit": "JU Unit C1 \u2014 Drama & Fine Arts",
+      "due": "2026-12-13",
+      "link": "https://www.juniv.edu/"
     },
     {
-      "id": 9,
-      "university": "RUET",
-      "unit_code": "A",
-      "unit": "RUET Unit A - Engineering",
-      "due": "2026-08-05",
-      "link": "https://www.ruet.ac.bd/"
+      "id": 14,
+      "university": "JU",
+      "unit_code": "D",
+      "unit": "JU Unit D \u2014 Biological Sciences",
+      "due": "2026-12-03",
+      "link": "https://www.juniv.edu/"
     },
     {
-      "id": 10,
-      "university": "CUET",
-      "unit_code": "A",
-      "unit": "CUET Unit A - Engineering",
-      "due": "2026-08-08",
-      "link": "https://www.cuet.ac.bd/"
+      "id": 15,
+      "university": "JU",
+      "unit_code": "E",
+      "unit": "JU Unit E \u2014 Business Studies",
+      "due": "2026-12-17",
+      "link": "https://www.juniv.edu/"
+    },
+    {
+      "id": 16,
+      "university": "JU",
+      "unit_code": "IBA",
+      "unit": "JU IBA-JU \u2014 Business Administration",
+      "due": "2026-12-20",
+      "link": "https://www.juniv.edu/"
     }
   ]
 }

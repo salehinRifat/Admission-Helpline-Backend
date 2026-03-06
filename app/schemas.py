@@ -97,3 +97,77 @@ class AttemptAnswerOut(BaseModel):
 class AttemptResultOut(AttemptOut):
     questions: list[QuestionResult]
     answers: list[AttemptAnswerOut]
+
+
+# ── Admin: Mock-test management ───────────────────────────────────────────────
+class MockTestCreate(BaseModel):
+    title: str
+    unit: Literal['A', 'B', 'C', 'D']
+    year: int
+    duration_mins: int = 60
+    total_marks: int = 100
+
+
+class MockTestUpdate(BaseModel):
+    title: Optional[str] = None
+    unit: Optional[Literal['A', 'B', 'C', 'D']] = None
+    year: Optional[int] = None
+    duration_mins: Optional[int] = None
+    total_marks: Optional[int] = None
+
+
+class MockTestOut(BaseModel):
+    id: int
+    title: str
+    unit: str
+    year: int
+    duration_mins: int
+    total_marks: int
+    question_count: int = 0
+
+    class Config:
+        from_attributes = True
+
+
+class QuestionCreate(BaseModel):
+    question: str
+    option_a: str
+    option_b: str
+    option_c: str
+    option_d: str
+    correct: Literal['A', 'B', 'C', 'D']
+    marks: int = 1
+    neg_marks: float = 0.25
+
+
+class QuestionAdminOut(BaseModel):
+    id: int
+    question: str
+    option_a: str
+    option_b: str
+    option_c: str
+    option_d: str
+    correct: str
+    marks: int
+    neg_marks: float
+
+    class Config:
+        from_attributes = True
+
+
+# ── Admin: User attempt overview ──────────────────────────────────────────────
+class AttemptAdminOut(BaseModel):
+    id: int
+    user_id: int
+    user_name: str
+    user_email: str
+    test_id: int
+    test_title: str
+    test_unit: str
+    status: str
+    score: Optional[float] = None
+    started_at: datetime
+    submitted_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
